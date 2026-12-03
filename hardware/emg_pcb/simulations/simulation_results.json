@@ -1,0 +1,32 @@
+{
+  "pcb_revision": "Rev 2.0 (ESP32-C3-WROOM-02-N4 + AD8232ACPZ-R7)",
+  "ad8232_analog_bandpass": {
+    "midband_gain_v_per_v": 1013.13,
+    "midband_gain_db": 60.11,
+    "passband_peaking_db": 0.001,
+    "f_low_3db_hz": 21.63,
+    "f_high_3db_adc_hz": 466.72,
+    "f_high_3db_ad8232_out_hz": 483.62,
+    "adc_divider_ratio": 0.6875,
+    "adc_max_voltage_v": 2.269,
+    "sallen_key_worst_case_stability_margin": 0.711
+  },
+  "mcu_1khz_dsp": {
+    "adc_rate_hz": 1000,
+    "output_rate_hz": 100,
+    "pre_rect_notch_60hz_db": -27.19,
+    "butterworth_4th_10hz_db": -3.01,
+    "attenuation_at_50hz_nyquist_db": -56.19,
+    "attenuation_at_60hz_mains_db": -62.66,
+    "attenuation_at_100hz_fs_db": -81.16,
+    "meets_40db_at_50hz_requirement": true
+  },
+  "transient_and_noise_tests": {
+    "resting_baseline_mv": 0.41,
+    "resting_noise_pp_mv": 0.128,
+    "meets_10mv_pp_noise_spec": true,
+    "adc_peak_voltage_v": 1.763,
+    "adc_within_esp32c3_linear_limit": true,
+    "burst_peak_output_v": 0.685
+  }
+}

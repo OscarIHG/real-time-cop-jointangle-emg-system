@@ -1,0 +1,23 @@
+# =============================================================================
+# REAL-TIME COP-JOINTANGLE-EMG SYSTEM
+# Primary targets: Raspberry Pi 4 (64-bit OS) and Windows 10/11 (Python 3.11)
+# =============================================================================
+
+# Core Numerical & Visualization Stack
+numpy==2.4.*
+scipy==1.17.*
+matplotlib==3.11.*      # Tkinter GUI (gui_backend: tk) and post-processing figures
+# On Linux / Raspberry Pi, PyQt5 and pyqtgraph are installed via conda-forge in setup.sh
+pyqtgraph==0.14.* ; sys_platform == 'win32'
+PyQt5==5.15.* ; sys_platform == 'win32'
+
+# Computer Vision & Pose (mediapipe requires opencv-contrib-python; do not also install opencv-python)
+opencv-contrib-python==4.13.*
+mediapipe==0.10.14
+
+# Hardware Interfaces
+Phidget22==1.25.*
+bleak==3.1.*            # Cross-platform BLE 5.0 Nordic UART Service (ESP32-C3 sEMG PCB)
+
+# Utilities
+PyYAML==6.0.*

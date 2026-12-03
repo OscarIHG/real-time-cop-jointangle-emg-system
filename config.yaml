@@ -1,0 +1,62 @@
+# =============================================================================
+# SYSTEM CONFIGURATION - REAL-TIME COP-JOINTANGLE-EMG
+# Defaults follow the published paper (CNIB 2025, IFMBE Proc. vol. 137) with
+# the ESP32-C3 BLE 5.0 sEMG PCB and USB UVC camera (HBVCAM-W202012HD).
+# =============================================================================
+
+# --- GUI ---
+gui_backend: qt             # qt = PyQtGraph (fastest) | tk = Tkinter + Matplotlib (as in the paper, Fig. 3)
+gui_update_ms: 33
+
+# --- EMG (ESP32-C3 over BLE 5.0 Nordic UART Service) ---
+emg_source: auto            # auto = BLE, falling back to built-in simulator | ble | simulated
+emg_ble_name: "ESP32Roquiva"
+emg_ble_address: ""         # Optional MAC (Linux/Windows) or UUID (macOS) to target a specific PCB
+emg_vmin: 0.0
+emg_vmax: 3.3
+emg_start_token: "1"
+emg_stop_token: "2"
+emg_sample_rate_hz: 100     # must match SAMPLE_RATE_HZ in esp32_firmware/esp32_firmware.ino
+emg_connect_timeout_s: 8
+emg_powerline_hz: 60
+emg_notch_method: fft       # fft = FFT -> remove -> IFFT (paper) | iir = streaming notch (lower CPU)
+emg_notch_bandwidth_hz: 2.0
+emg_notch_harmonics: 1      # 60 Hz sampled at 100 Hz aliases to 40 Hz; harmonics alias to 20 Hz
+
+# --- Center of Pressure (force plate) ---
+# Manufacturer gain in kg per V/V: capacity / rated output = 200 kg / 1.0 mV/V.
+# Use the value printed on each cell's certificate (list of four, sign allowed)
+# and verify with a known weight.
+cop_gain: 200000.0
+cop_x_dist_cm: 48.38        # distance between load-cell centres, long axis (55.88 - 2 * 3.75)
+cop_y_dist_cm: 33.04        # distance between load-cell centres, short axis (40.54 - 2 * 3.75)
+cop_x_half_range_cm: 27.94  # GUI limits, paper Fig. 3
+cop_y_half_range_cm: 20.32
+cop_interval_ms: 8          # 125 Hz (paper requires >= 80 Hz)
+cop_bridge_gain: 128
+cop_min_load_kg: 5.0        # below this total load the CoP is undefined (NaN)
+cop_cell_capacity_kg: 200.0
+cop_flip_x: true            # with the paper's literal equations these keep the on-screen
+cop_flip_y: true            # orientation (CH0 top-left, CH1 top-right)
+cop_swap_xy: false
+recording_max_samples_per_stream: 1000000
+
+# --- Pose / Camera ---
+cam_backend: auto           # auto | opencv (USB UVC, recommended) | rpicam (CSI via rpicam-vid) | file
+cam_index: 0                # 0 on Raspberry Pi (primary target); 1 on laptops with a built-in webcam + external USB camera
+cam_width: 640
+cam_height: 480
+cam_fps: 30
+cam_rotation: 0             # 0/90/180/270 if the camera is mounted rotated
+cam_hflip: false
+cam_constant_fps: false     # true: UVC camera keeps its fps in dim light (darker image)
+pose_min_visibility: 0.5
+
+mediapipe_model_complexity: 0
+mediapipe_min_detection_confidence: 0.7
+mediapipe_min_tracking_confidence: 0.5
+
+# --- Plot windows (GUI) ---
+emg_plot_window: 5          # seconds
+angle_plot_window: 40       # seconds
+angle_plot_limit_deg: 40

@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "sEMG_Footprints")(type "KiCad")(uri "${KIPRJMOD}/libs/sEMG_Footprints.pretty")(options "")(descr "sEMG Rev 2.0 Official IPC-7351 Footprints"))
+)

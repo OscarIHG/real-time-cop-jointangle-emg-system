@@ -1,0 +1,70 @@
+# Python bytecode / caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+
+# Virtual environments
+venv/
+venv-*/
+venv_*/
+*venv/
+*.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Output sessions & local test data
+sessions/
+emg_*.csv
+logs/
+output/
+data/
+recordings/
+test_data/
+*.test
+
+# uv binaries downloaded by setup.ps1 (Windows)
+uv_bin/
+uv.zip
+
+# Micromamba and its root prefix downloaded by setup.sh (Linux)
+bin/
+.mamba_root/
+
+# Machine learning model downloads
+*.tflite
+*.pb
+*.h5
+
+# IDE & OS artifacts
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.directory
+*.swp
+*.swo
+*~
+.ipynb_checkpoints/
+
+# Environment variables & temporary files
+.env
+.env.local
+.env.*.local
+*.tmp
+*.temp
+*.log
+*.backup
+
+# Build & documentation outputs
+docs/_build/
+*.manifest
+*.spec
+dist/
+build/
+
+# Reference PDFs
+*.pdf

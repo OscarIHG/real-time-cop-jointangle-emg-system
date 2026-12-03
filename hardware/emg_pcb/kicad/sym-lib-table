@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "sEMG_Parts")(type "KiCad")(uri "${KIPRJMOD}/libs/sEMG_Parts.kicad_sym")(options "")(descr "sEMG Rev 2.0 Symbols"))
+)

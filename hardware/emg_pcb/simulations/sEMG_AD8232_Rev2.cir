@@ -1,0 +1,74 @@
+* ==============================================================================
+* SPICE Netlist: AD8232 Biopotential Front-End + ADC Scaler (PCB Rev 2.0)
+* Hardware: AD8232ACPZ-R7 + ESP32-C3-WROOM-02-N4 (1 kHz Software DSP + BLE 5.0)
+* Compatible with: ngspice / LTspice
+* ==============================================================================
+* Exact Rev 2.0 JLCPCB Basic component values (matches schematic & BOM 100%):
+*   - Input protection & DC leads-off (AD8232 Fig. 50):
+*       R1 = R2 = 10 kOhm (series), R3 = R4 = 10 MOhm to +3V3A (DC leads-off)
+*   - Stage 1: IA (G = 100) + 2-pole HPF (AD8232 Fig. 55):
+*       Pole 1 (HPSENSE/HPDRIVE feedback): R5 = 10 MOhm, C1 = 100 nF -> fc1 = 100/(2*pi*R5*C1) = 15.92 Hz
+*       Pole 2 (AC coupling at IAOUT):     C2 = 100 nF, R6 = 120 kOhm to VREF -> fc2 = 13.26 Hz
+*   - Stage 2: Internal Op-Amp Gain = 10.01 + Sallen-Key 2-pole LPF (AD8232 Fig. 60):
+*       R7 = 9.1 kOhm, R8 = 120 kOhm, C3 = 3.3 nF (to VREF), C4 = 1.0 nF (OUT to LP_MID)
+*       R9 = 9.1 kOhm (to VREF), R10 = 82 kOhm (feedback) -> G_OP = 1 + 82k/9.1k = 10.011
+*   - Stage 3: ADC Level Scaler & Anti-Aliasing RC Pad (maps 0-3.3 V -> 0-2.27 V for ESP32-C3):
+*       R23 = 10 kOhm, R29 = 22 kOhm (to GND), C13 = 10 nF (to GND) -> k = 22/32 = 0.6875, fc = 2.31 kHz
+* ==============================================================================
+
+.subckt OPAMP_AD8232 INP INN OUT VREF
+* Single-pole macro-model matching AD8232 internal op-amp (GBW ~ 500 kHz)
+Rin INP INN 10G
+Egain N1 VREF INP INN 1e5
+Rp1 N1 N2 1k
+Cp1 N2 VREF 31.83n
+Ebuf N3 VREF N2 VREF 1.0
+Rout N3 OUT 25
+.ends OPAMP_AD8232
+
+* Supplies
+VCC +3V3A 0 DC 3.3
+VREF VREF 0 DC 1.65
+
+* Differential sEMG Input Source (1 mV AC centered at VREF)
+VINP RA VREF DC 0 AC 0.5m
+VINN LA VREF DC 0 AC -0.5m
+
+* Block 3.1: Protection & DC Leads-Off Bias (Fig. 50)
+R1 RA INP 10k
+R2 LA INN 10k
+R3 INP +3V3A 10Meg
+R4 INN +3V3A 10Meg
+
+* Block 3.2: AD8232 IA (G = 100) + Pole 1 HPF (fc = 100 / (2*pi*R5*C1) = 15.92 Hz)
+* Equivalent active feedback pole: R_eff = R5 / 100 = 100 kOhm with C1 = 100 nF
+Ediff IA_RAW VREF INP INN 100.0
+C1 IA_RAW HP_N1 100n
+R5_EFF HP_N1 VREF 100k
+Eia IAOUT VREF HP_N1 VREF 1.0
+
+* Pole 2 HPF (AC coupling from IAOUT to HP_OUT, SW Pin 6)
+C2 IAOUT HP_OUT 100n
+R6 HP_OUT VREF 120k
+
+* Block 3.2: Internal Op-Amp Sallen-Key 2-Pole LPF + Gain = 10.01 (Fig. 60)
+R7 HP_OUT LP_MID 9.1k
+R8 LP_MID OPAMP_P 120k
+C3 OPAMP_P VREF 3.3n
+C4 AD8232_OUT LP_MID 1.0n
+XOP1 OPAMP_P OPAMP_N AD8232_OUT VREF OPAMP_AD8232
+R9 OPAMP_N VREF 9.1k
+R10 AD8232_OUT OPAMP_N 82k
+
+* Block 3.3: ESP32-C3 ADC Level Scaler (0-3.3 V -> 0-2.27 V) & RC Pad
+R23 AD8232_OUT ADC_EMG 10k
+R29 ADC_EMG 0 22k
+C13 ADC_EMG 0 10n
+
+.ac dec 200 1 100k
+.control
+run
+print frequency vdb(AD8232_OUT) vdb(ADC_EMG)
+quit
+.endc
+.end
